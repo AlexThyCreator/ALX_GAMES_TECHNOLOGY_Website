@@ -1,37 +1,101 @@
-:root {
-  --bg:        #E9ECEF;
-  --fg:        #212529;
-  --card:      #F8F9FA;
-  --border:    #001435;
-  --muted:     #120348;
-  --muted-fg:  #E9ECEF;
-  --primary:   #E9ECEF;
-  --primary-fg:#120348;
+/* ================================
+   PALETTES
+   The whole site is graphite. Two extra palettes exist, and only for the
+   two game windows (and the hover colour of the matching game button).
+   A palette is 8 tokens. Put a palette class (pal-lavender, pal-flow, ...)
+   on any element and everything inside it switches to that palette.
+   The same 8 jobs exist in every palette, so editing one is safe:
 
+     --c-bg         main background
+     --c-bg-alt     second background (checker squares, grid lines, stripes)
+     --c-surface    cards and panels sitting on the background
+     --c-ink        text and outlines
+     --c-deep       dark band colour (nav, footer, dark panels)
+     --c-on-deep    text that sits on the dark band colour
+     --c-accent     the one colour that pops (hover shadows, borders, buttons)
+     --c-on-accent  text that sits on the accent colour
 
-  --text:#E9ECEF;
-  --darkness:#343A40;
-  --dark :#6C757D;
-  --otherdark:#212529;
+   Where each palette lives:
+     graphite   everything: nav, hero, About, intro video, games, quote, extras, footer
+     lavender   the AI Koi College window (and its button's hover colour)
+     flow       the New God Like Flow window (and its button's hover colour)
+================================ */
 
-  --serif:      'Future', sans-serif;
-  --sans:      'Future', sans-serif;
-  --radius:    0.75rem;
-  --max:       72rem;
-
-  --light: #A0C4FF;
-  --light2: #9BF6FF;
-
-
+/* graphite (the default everywhere) */
+:root,
+.pal-graphite {
+  --c-bg:        #E9ECEF;
+  --c-bg-alt:    #DEE2E6;
+  --c-surface:   #F8F9FA;
+  --c-ink:       #212529;
+  --c-deep:      #343A40;
+  --c-on-deep:   #E9ECEF;
+  --c-accent:    #6C757D;   /* slate grey (graphite has no blue) */
+  --c-on-accent: #FFFFFF;
 }
 
+/* lavender: exactly the About grid colours */
+.pal-lavender {
+  --c-bg:        #CDC1FF;
+  --c-bg-alt:    #E5D9F2;
+  --c-surface:   #A594F9;
+  --c-ink:       #120348;
+  --c-deep:      #120348;
+  --c-on-deep:   #E5D9F2;
+  --c-accent:    #7371FC;   /* decorative borders only; text always uses ink */
+  --c-on-accent: #120348;
+}
+
+/* flow: indigo ink, bone paper, vermilion (a dark palette, so ink is the light colour) */
+.pal-flow {
+  --c-bg:        #1E2A47;
+  --c-bg-alt:    #26365B;
+  --c-surface:   #2A3A5F;
+  --c-ink:       #F1E9D6;
+  --c-deep:      #151E34;
+  --c-on-deep:   #F1E9D6;
+  --c-accent:    #E9603A;
+  --c-on-accent: #1E2A47;
+}
+
+.pal-lavender, .pal-flow, .pal-graphite {
+  color: var(--c-ink);
+}
+
+/* extras that are not part of a palette */
+:root {
+  --slate: #6C757D;   /* graphite-only shade: menu panel, pressed buttons */
+  --sans:  'Future', sans-serif;                    /* Audiowide: headings and display text */
+  --body:  'Future2', system-ui, sans-serif;        /* Anta: easier to read for normal paragraphs */
+}
+
+
+/* graphite, dark version. Same 8 jobs, same names, so the whole site follows when <html data-theme="dark">.
+   Only graphite changes: the lavender and flow game windows keep their own colours in both modes. */
+:root[data-theme="dark"],
+:root[data-theme="dark"] .pal-graphite {
+  --c-bg:        #15181B;
+  --c-bg-alt:    #1D2125;
+  --c-surface:   #252A2F;
+  --c-ink:       #E9ECEF;
+  --c-deep:      #0C0E10;
+  --c-on-deep:   #E9ECEF;
+  --c-accent:    #9AA3AB;
+  --c-on-accent: #15181B;
+  --slate:       #3A4046;
+  --stripe:      rgba(0, 0, 0, 0.2);
+  --grid-line:   rgba(154, 163, 171, 0.16);   /* soft grey lines for the intro video background */
+}
+
+:root { color-scheme: light; --stripe: rgba(255, 255, 255, 0.24); }
+:root[data-theme="dark"] { color-scheme: dark; }
 
 @font-face {
   font-family: 'Future';
   src: url(images_assets/Audiowide-Regular.ttf);
   font-weight: 400;
   font-style: normal;
-  font-display: swap; 
+  font-display: swap;
 }
 
 
@@ -40,288 +104,217 @@
   src: url(images_assets/Anta-Regular.ttf);
   font-weight: 400;
   font-style: normal;
-  font-display: swap; 
+  font-display: swap;
 }
 
 
 
 
+/* ================================
+   BASE
+================================ */
 
+/* padding/borders no longer add to an element's width */
+*, *::before, *::after { box-sizing: border-box; }
 
-.blurr {
-    position: relative;
-    width: 100%;
-    overflow: hidden;
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 6rem;   /* keeps menu-link targets from hiding under the fixed nav */
+  scrollbar-color: var(--c-ink) var(--c-bg);
+  scrollbar-width: auto;
 }
 
-.blurr video {
-    display: block;
-    width: 100%;
-    height: clamp(1200px, 35vw, 500px);
-    object-fit: cover;
-    object-position: center;
+html, body {
+  overflow-x: hidden;
 }
 
-.front_blur {
-    position: absolute;
-    inset: 0;
-
-    backdrop-filter: blur(0.3rem);
-    -webkit-backdrop-filter: blur(0.3rem);
-
-    background: rgba(0, 0, 0, 0.164);
-
-    display: flex;
-    justify-content: center;
-    align-items: center;
+body {
+  font-family: var(--sans);
+  background: var(--c-bg);
+  color: var(--c-ink);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  margin: 0;
+  text-align: center;
 }
 
-.left_right_container {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    grid-template-rows: repeat(3, 1fr);
-    width: 100%;
-  height: 100%;
-    gap: 10px;
-    padding: 1rem;
+/* normal paragraphs use the easier-to-read font; headings and .t-xl keep the display font */
+p { font-family: var(--body); }
+
+button { cursor: pointer; }
+
+/* images can't be dragged out of the page or selected like text (text stays selectable) */
+img {
+  -webkit-user-drag: none;
+  -user-drag: none;
+  -webkit-user-select: none;
+  user-select: none;
 }
 
-#toplet {
-        border: 1px solid rgba(255, 255, 255, 0.8);
-          box-shadow: 0 0 12px rgba(231, 228, 231, 0.6);    background-color: #42464bf1;
-    border-radius: 3rem;
-    grid-area: 1 / 1 / 2 / 2;
-        font-size: clamp(0.6rem, 0.8vw, 1rem);
-  padding: 1rem;
-              display: flex;
-    justify-content: center;
-    align-items: center;
-    text-align: center;
-            font-size: clamp(0.6rem, 0.8vw, 1.2rem);
-  color: var(--bg);
+/* visible keyboard focus everywhere (uses the palette's ink, so it always contrasts) */
+:focus-visible {
+  outline: 0.2rem solid var(--c-ink);
+  outline-offset: 0.2rem;
 }
 
-#centerish {
-    grid-area: 2 / 2 / 3 / 3;
-            display: flex;
-    justify-content: center;
-    align-items: center;
-    text-align: center;
-        color: white;
-    text-shadow: 0 0 1rem var(--bg);
-            font-size: clamp(0.6rem, 0.8vw, 2rem);
-
+/* on dark areas the ring has to be the light colour */
+nav :focus-visible,
+footer :focus-visible,
+.cool_bg :focus-visible,
+.modal--empty :focus-visible {
+  outline-color: var(--c-on-deep);
 }
 
-#bottomright {
-    border: #ffffff8f solid; 
-        border: 1px solid rgba(255, 255, 255, 0.8);
-          box-shadow: 0 0 12px rgba(231, 228, 231, 0.6);
-
-        background-color: #42464bf1;
-    border-radius: 3rem;    grid-area: 3 / 3 / 4 / 4;
-        font-size: clamp(0.6rem, 0.8vw, 1.2rem);
-            display: flex;
-  padding: 1rem;
-              display: flex;
-    justify-content: center;
-    align-items: center;
-    text-align: center;
-      color: var(--bg);
-
-  }
-
-
-.diagonal{
-  margin-top: 6rem;
-  background-color: #ad137f;
-  position: relative;
-  isolation: isolate;
-  padding: 2rem;
-}
-
-.diagonal::after{
-  content: '';
-  position: absolute;
-  inset: 0;
-  background-color: #2ea86c;
-  transform: skewY(-5deg);
-  z-index: -1;
-}
-
-
-.coolers{
-  color: white;
-  background: #16a34a;
-  box-shadow: 0 6px 0 #08632b;
-  transform: translateY(0);
-  transition: 0.2s ease;
-  cursor: pointer;
-  border: none;
-  font-size: 14px;
+/* Big display text. Used where the old design had <h1> styling on things that aren't really headings */
+.t-xl {
+  font-family: var(--sans);
+  font-size: 2em;
   font-weight: 700;
-  padding: 13px 23px;
-  border-radius: 10px;
+  margin: 0.67em 0;
 }
 
-.coolers:hover{
-  background: #22c55e;}
+.text-left { text-align: left; }
+.pad-top { padding-top: 2rem; }
 
-.coolers:active{
-    transform: translateY(5px);
-  box-shadow: 0 1px 0 #08632b;
+.skip-link {
+  position: fixed;
+  top: -4rem;
+  left: 1rem;
+  z-index: 300;
+  padding: 0.6rem 1rem;
+  background: #fff;
+  color: #000;
+  border-radius: 0.5rem;
+  font-family: var(--body);
+  transition: top 0.15s;
 }
+.skip-link:focus { top: 1rem; }
 
-
-
-.cool_bg{
-background: 
-  repeating-linear-gradient(0deg, var(--fg) 0 1px, transparent 1px 26px),
-  repeating-linear-gradient(90deg, var(--fg) 0 1px, transparent 1px 26px),
-  var(--darkness);
-}
-
-.other_cool_bg{
-  padding: 0.1rem;
-
-  background:repeating-conic-gradient(
-  #CDC1FF 0 25%, #E5D9F2 0 50%) 0 0 / 34px 34px;
-}
-
-
-
-
-.errors{
-  padding: 0.1rem;
-  color: var(--bg);
-background: 
-  repeating-linear-gradient(0deg, var(--light2) 0 1px, transparent 1px 26px),
-  repeating-linear-gradient(90deg, var(--light2) 0 1px, transparent 1px 26px),
-  var(--light);
+.redact {
+  color: black;
+  background-color: black;
+  user-select: none;   /* keeps the hidden text from being revealed by highlighting */
 }
 
 
-.marquee {
-    width: 100%;
-    overflow: hidden;
+/* ================================
+   NAVIGATION
+================================ */
+
+nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+  padding-left: 0.5rem; padding-right: 0.5rem; background-color: var(--c-deep);
 }
 
-.track {
-    display: flex;
-    width: max-content;
-    will-change: transform;
+.Navholder {
+  margin: 0 auto;
+  display: flex; align-items: center; justify-content: space-between;
+  padding-left: 1.25rem; padding-right: 1.25rem; color: var(--c-on-deep);
 }
 
-.track-content {
-    flex-shrink: 0;
-    white-space: nowrap;
-    padding-right: 2rem;
-    font-size: 4rem;
+.logo a {
+  display: block;
+  margin: 0.67em 0;
+  font-size: 2em;
+  font-weight: 700;
+  color: inherit;
+  text-decoration: none;
 }
 
+.burger,
+.gear { background: none; border: none; cursor: pointer; color: var(--c-on-deep); }
 
-
-.ticket{
-    position: relative; 
-  width: 5rem;
-  height: 5rem;
-  background: #353333; 
-  border-radius: 12px;
-  overflow: hidden;
-  box-shadow: 0 10px 30px rgba(0,0,0,0.5);
-  
-  animation: tilt 6s ease-in-out infinite;}
-
-.ticket::after{
-  content: ""; position: absolute; inset:0;
-  background: repeating-linear-gradient(115deg,#b3306e,#b89a2c,#2ea86c,#2c78b8,#7a3cb8);
-  mix-blend-mode: color-dodge;
-  animation: foil 6s ease-in-out infinite;
-}
-
-.glow{
-  background-color: #212529;
-  width: 100px;
-  height: 100px;
-}
-
-.glow:hover{
-  
-  box-shadow: 
-  0 0 10px #001435,
-  0 0 30px #001435,
-  0 0 60px #001435;
- transform: translateY(-4px); 
-}
-
-
-.db{
-  border: solid #001435 0.5rem;
-  width: 10rem;
-  height: 10rem;
-  position: relative;
-}
-
-
-.db::before {
-  content: "";
+/* The menu panel wears the same look as the Settings window (thick outline, hard shadow, panel colours)
+   and still drops down from the top right, where it always was. */
+.Burgmenu {
+  display: none;
   position: absolute;
-  /* Start flush with the inner edges of the parent */
-  inset: 0; 
-  /* Give it a border or background so you can see it move */
-  border: 0.5rem solid #1862d8; 
-  /* Animate the inset changes smoothly */
-  transition: .3s ease-in-out; 
-  z-index: -1;
+  top: calc(100% + 0.6rem);
+  right: 0.75rem;
+  width: min(32rem, calc(100vw - 1.5rem));
+  max-height: calc(100dvh - 6rem);
+  overflow-y: auto;
+  padding: 1rem;
+  flex-direction: column;
+  gap: 0.75rem;
+  color: var(--c-ink);
+  background: var(--c-bg);
+  border: 0.2rem solid var(--c-ink);
+  border-radius: 0.8rem;
+  box-shadow: 0.5rem 0.5rem 0 var(--c-accent);
+  text-align: left;
+  overscroll-behavior: contain;
+}
+.Burgmenu.open { display: flex; animation: menu-in 0.25s cubic-bezier(0.2, 0.8, 0.2, 1); }
+
+@keyframes menu-in {
+  from { opacity: 0; transform: translateY(-0.75rem); }
+  to   { opacity: 1; transform: none; }
+}
+
+.menu-title {
+  margin: 0 0 0.25rem;
+  padding-bottom: 0.6rem;
+  border-bottom: 0.15rem solid var(--c-bg-alt);
+  font-family: var(--sans);
+  font-size: clamp(1.1rem, 2.6vw, 1.8rem);
+  line-height: 1.2;
+  text-transform: uppercase;
+  color: var(--c-ink);
+}
+
+.Burgmenu a {
+  display: block;
+  padding: 0.7rem 1rem;
+  font-family: var(--sans);
+  color: var(--c-ink);
+  background: var(--c-surface);
+  border: 0.2rem solid var(--c-ink);
+  border-radius: 0.6rem;
+  box-shadow: 0.25rem 0.25rem 0 var(--c-accent);
+  text-decoration: none;
+  transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.15s ease;
+}
+
+.Burgmenu a:hover,
+.Burgmenu a:focus-visible {
+  background: var(--c-bg-alt);
+  transform: translate(0.15rem, 0.15rem);
+  box-shadow: 0.1rem 0.1rem 0 var(--c-accent);
+}
+
+/* the panel is light in light mode, so its focus ring is the dark ink colour (not the nav's light one) */
+.Burgmenu :focus-visible { outline-color: var(--c-ink); }
+
+.menu-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);   /* the dimming */
+  backdrop-filter: blur(4px);       /* the blur */
+  -webkit-backdrop-filter: blur(4px);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.25s ease, visibility 0s linear 0.25s; z-index: 100;
+}
+
+.menu-backdrop.open {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.25s ease, visibility 0s;
 }
 
 
+/* ================================
+   HERO (three part layout)
+================================ */
 
-.db:hover::before{
-  inset: 1.5rem;
-}
-
-.threed{
-    width: 10rem;
-  height: 10rem;
-  background: #210683;
-  border: none;
-}
-
-.threed:hover{
-  transform: translateY(-5px);
-  box-shadow: 0 1rem 0 #120348;
-}
-
-
-
-.Good_button{
-  box-shadow: inset 0 1px 0 #ffffff59,
-  inset 0 -2px 0 #0003,
-  0 1px 2px #0006,
-  0 8px 24px -6px #5b5bf099
-  ;
-  scale: 2;
-  border-radius: 10px;
-  border: none;
-  background-color: #5b5bf0;
-  color: white;
-}
-
-
-/*
-Mine
-*/
 .three_part_container{
   display: flex;
   width: 100%;
-  padding-top:4rem;  
+  padding-top: 4rem;
   flex-direction: row;
   height: 60rem;
 }
-
-
-
 
 .FirstPart,
 .SecondPart,
@@ -336,87 +329,69 @@ Mine
 
 .SecondPart {
     flex: 2 1 50%;
-    border-left: 0.1rem solid black;
-    border-right: 0.1rem solid black;
-    border-bottom:  0.1rem solid black;
+    border-left: 0.1rem solid var(--c-ink);
+    border-right: 0.1rem solid var(--c-ink);
+    border-bottom: 0.1rem solid var(--c-ink);
 }
 
 .ThirdPart {
     flex: 1 1 25%;
 }
 
-
-
 .flex_item_container{
-  display:flex;
+  display: flex;
   flex-direction: column;
   align-items: center;
   height: 100%;
-  ;
-
 }
 
 .big_items{
-width: 100%;
-height: 50%;
-  border-top: 0.1rem solid black;
-  border-bottom: 0.1rem solid black;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    width: 100%;
-    height: 50%;
-    flex-direction: column;
+  width: 100%;
+  height: 50%;
+  border-top: 0.1rem solid var(--c-ink);
+  border-bottom: 0.1rem solid var(--c-ink);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-direction: column;
 }
-
 
 .small_item{
-  border-top: 0.1rem solid black;
-  border-bottom: 0.1rem solid black;
+  border-top: 0.1rem solid var(--c-ink);
+  border-bottom: 0.1rem solid var(--c-ink);
   width: 100%;
-
 }
 
-
 .largest_item{
-width: 100%;
-height: 50%;
-border-bottom: 0.1rem solid black;
-border-top: 0.1rem solid black;
-padding: 1rem;
+  width: 100%;
+  height: 50%;
+  border-bottom: 0.1rem solid var(--c-ink);
+  border-top: 0.1rem solid var(--c-ink);
+  padding: 1rem;
 }
 
 .small_large_item{
-width: 100%;
-height: 50%;
-  border-top: 0.1rem solid black;
-  border-bottom: 0.1rem solid black;
+  width: 100%;
+  height: 50%;
+  border-top: 0.1rem solid var(--c-ink);
+  border-bottom: 0.1rem solid var(--c-ink);
   padding: 2rem;
-  
 }
 
-.right_pos{
-width: 100%;
-}
+.right_pos{ width: 100%; }
 
 .right_text{
-  text-align: end; 
+  text-align: end;
   padding-right: 1rem;
   padding-top: 1rem;
 }
 
-.left_pos{
-width: 100%;
-}
+.left_pos{ width: 100%; }
 
 .left_text {
   text-align: left;
   padding-left: 1rem;
-  
-
 }
-
-
 
 .button_holder{
   display: flex;
@@ -424,8 +399,8 @@ width: 100%;
 
 .button_holder button {
     position: relative;
-    background-color: var(--bg);
-    border: 0.15rem solid black;
+    background-color: var(--c-bg);
+    border: 0.15rem solid var(--c-ink);
     border-radius: 50%;
     width: 4rem;
     height: 4rem;
@@ -434,25 +409,22 @@ width: 100%;
     display: flex;
     justify-content: center;
     align-items: center;
-      text-align: center;
-  align-self: center;
+    text-align: center;
+    align-self: center;
 }
 
 .button_holder button:hover {
-    
- background-color: #9da5ad;
-     color: white;
+    background-color: var(--c-bg-alt);
+    color: var(--c-ink);
 }
 
 .button_holder button:active {
-    background-color: var(--dark);
-   
+    background-color: var(--slate);
+    color: var(--c-on-deep);
 }
 
-
-
 #buttonleft{
-  transform: translate(0px );
+  transform: translate(0px);
   z-index: 1;
 }
 
@@ -463,31 +435,17 @@ width: 100%;
 
 #buttonright{
   transform: translate(-20px);
-z-index: 3;
+  z-index: 3;
 }
 
-
 .side{
-   display: flex; flex-direction: column; padding: 0.5rem; 
+  display: flex; flex-direction: column; padding: 0.5rem;
   align-items: center; align-self: center;
-  max-width: 72rem; gap:0.5rem;
+  max-width: 72rem; gap: 0.5rem;
   text-align: center;
 }
 
-
-
-
-
-
-
-
-video {
-    background: #77777700;
-}
-
-
 .img_booster {
-
     width: 100%;
     height: 75%;
 }
@@ -495,9 +453,7 @@ video {
 .img_booster img {
     max-width: 100%;
     max-height: 75%;
-   
 }
-
 
 .img_helper {
     position: relative;
@@ -518,10 +474,11 @@ video {
     align-items: center;
     margin: 0;
 
+    font-family: var(--sans);
     font-size: clamp(10rem, 20vw, 30rem);
     font-weight: 900;
     white-space: nowrap;
-    color: var(--fg);
+    color: var(--c-ink);
 
     z-index: 0;
     pointer-events: none;
@@ -540,8 +497,15 @@ video {
 
 
 /* ================================
-   MAIN GRID CONTAINER
+   ABOUT GRID
 ================================ */
+
+.other_cool_bg{
+  padding: 0.1rem;
+
+  background: repeating-conic-gradient(
+  var(--c-bg) 0 25%, var(--c-bg-alt) 0 50%) 0 0 / 34px 34px;
+}
 
 .unique_container {
     box-sizing: border-box;
@@ -554,15 +518,12 @@ video {
     grid-template-rows: auto auto auto;
     gap: clamp(0.35rem, 1.5vw, 0.75rem);
 
-    background-color: #A594F9;
-    border: 0.5rem solid #7371FC;
+    background-color: var(--c-surface);
+    border: 0.5rem solid var(--c-accent);
     border-radius: 1rem;
 }
 
-/* ================================
-   SHARED BOX STYLING
-================================ */
-
+/* shared box styling */
 #box1,
 #box2,
 #box3,
@@ -573,21 +534,16 @@ video {
 
     padding: clamp(0.5rem, 1.5vw, 1rem);
 
-    border: clamp(2px, 0.5vw, 6px) solid #120348;
+    border: clamp(2px, 0.5vw, 6px) solid var(--c-ink);
     border-radius: clamp(0.4rem, 1.5vw, 1rem);
     overflow-wrap: anywhere;
 }
-
-/* ================================
-   BOX POSITIONS
-================================ */
 
 /* Top left: takes up 2 columns */
 #box1 {
     grid-column: 1 / 3;
     grid-row: 1;
-
-  }
+}
 
 /* Top right: takes up 1 column */
 #box2 {
@@ -611,28 +567,17 @@ video {
     grid-row: 2 / 4;
 }
 
-/* ================================
-   GRID TEXT
-================================ */
-
-.unique_container h1 {
+.unique_container h2,
+.unique_container .box-text {
     margin: 0.4rem 0;
 
+    font-family: var(--sans);
     font-size: clamp(0.8rem, 1.7vw, 1.5rem);
+    font-weight: 700;
     line-height: 1.4;
 
     overflow-wrap: anywhere;
 }
-
-.unique_container h2 {
-    font-size: clamp(0.9rem, 2vw, 1.6rem);
-    line-height: 1.3;
-    overflow-wrap: anywhere;
-}
-
-/* ================================
-   GRID IMAGES
-================================ */
 
 .unique_container img {
     display: block;
@@ -644,10 +589,6 @@ video {
     object-fit: contain;
     margin: 0.5rem auto;
 }
-
-/* ================================
-   TABLET AND MOBILE
-================================ */
 
 @media (max-width: 600px) {
     .unique_container {
@@ -673,11 +614,8 @@ video {
         border-width: 3px;
     }
 
-    .unique_container h1 {
-        font-size: clamp(1rem, 4vw, 1.4rem);
-    }
-
-    .unique_container h2 {
+    .unique_container h2,
+    .unique_container .box-text {
         font-size: clamp(1rem, 4vw, 1.4rem);
     }
 
@@ -688,61 +626,144 @@ video {
 }
 
 
-.redact{
-      color: black;
-    background-color: black;
+/* ================================
+   MOTTO (video background)
+================================ */
+
+.blurr {
+    position: relative;
+    width: 100%;
+    overflow: hidden;
+}
+
+.blurr video {
+    display: block;
+    width: 100%;
+    height: clamp(40rem, 70vw, 75rem);   /* min, preferred, max (it used to be backwards, which forced 1200px everywhere) */
+    object-fit: cover;
+    object-position: center;
+}
+
+.front_blur {
+    position: absolute;
+    inset: 0;
+
+    backdrop-filter: blur(0.3rem);
+    -webkit-backdrop-filter: blur(0.3rem);
+
+    background: rgba(0, 0, 0, 0.164);
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.left_right_container {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: repeat(3, 1fr);
+    width: 100%;
+    height: 100%;
+    gap: 10px;
+    padding: 1rem;
+}
+
+#toplet {
+    grid-area: 1 / 1 / 2 / 2;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 1rem;
+    font-size: clamp(0.6rem, 0.8vw, 1.2rem);
+    color: var(--c-on-deep);
+    background-color: #42464bf1;
+    border: 1px solid rgba(255, 255, 255, 0.8);
+    box-shadow: 0 0 12px rgba(231, 228, 231, 0.6);
+    border-radius: 3rem;
+}
+
+#centerish {
+    grid-area: 2 / 2 / 3 / 3;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    color: white;
+    text-shadow: 0 0 1rem var(--c-deep);
+    font-size: clamp(0.9rem, 1.3vw, 1.6rem);
+}
+
+#bottomright {
+    grid-area: 3 / 3 / 4 / 4;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 1rem;
+    font-size: clamp(0.6rem, 0.8vw, 1.2rem);
+    color: var(--c-on-deep);
+    background-color: #42464bf1;
+    border: 1px solid rgba(255, 255, 255, 0.8);
+    box-shadow: 0 0 12px rgba(231, 228, 231, 0.6);
+    border-radius: 3rem;
 }
 
 
+/* ================================
+   QUOTE
+================================ */
 
-
-button{cursor: pointer;}
-
-/* padding/borders no longer add to an element's width */
-*, *::before, *::after { box-sizing: border-box; }
-
-
-
-
-
-
-
-
-html { scroll-behavior: smooth; scrollbar-color: var(--fg) var(--bg ); scrollbar-width: auto; scrollbar-shadow-color: #6C757D;}
-
-body {
-  font-family: var(--sans);
-  background: var(--bg);
-  color: var(--fg);
-  line-height: 1.6;
-  -webkit-font-smoothing: antialiased;
-
-  -webkit-user-select: none; 
-  -ms-user-select: none;     
-  user-select: none;   
-  margin: 0;  
-  text-align: center;
+.quote_band {
+  background: var(--c-deep);
+  color: var(--c-on-deep);
+  border-top: 0.1rem solid var(--c-ink);
+  border-bottom: 0.1rem solid var(--c-ink);
+  padding: clamp(2rem, 6vw, 4rem) 1.5rem;
 }
 
-html, body {
-  overflow-x: hidden;
-}
-
-.Navholder {
+.quote_band figure {
   margin: 0 auto;
-  display: flex; align-items: center; justify-content: space-between;
-  padding-left: 1.25rem; padding-right: 1.25rem; color: var(--bg);
+  max-width: 50rem;
 }
 
-footer {
-  border-top: 1px solid var(--border);
-  padding: 2rem clamp(1rem, 4vw, 2rem);
-  text-align: center; color: var(--muted-fg);
-  font-size: 0.85rem; font-weight: 300;
-  background-color: var(--darkness); margin-bottom: 0;
+.quote_band blockquote { margin: 0; }
+
+.quote_band blockquote p {
+  margin: 0;
+  font-family: var(--sans);
+  font-size: clamp(1.3rem, 3.2vw, 2.2rem);
+  line-height: 1.3;
 }
-footer strong { font-family: var(--serif); font-weight: 700; color: var(--fg); }
-footer a { color: var(--text); text-decoration: none; margin: 0 0.5rem; }
+
+.quote_band figcaption {
+  margin-top: 1rem;
+  font-family: var(--body);
+  color: var(--c-on-deep);
+}
+
+.quote_band figcaption::before {
+  content: "";
+  display: block;
+  width: 4rem;
+  height: 0.35rem;
+  margin: 0 auto 1rem;
+  background: var(--c-on-deep);
+}
+
+
+/* ================================
+   INTRODUCTION VIDEO
+================================ */
+
+.cool_bg{
+  background:
+    repeating-linear-gradient(0deg, var(--grid-line, var(--c-ink)) 0 1px, transparent 1px 26px),
+    repeating-linear-gradient(90deg, var(--grid-line, var(--c-ink)) 0 1px, transparent 1px 26px),
+    var(--c-deep);
+}
+
+.cool_bg h2 { color: var(--c-on-deep); }
 
 .centerContainer {
   align-items: center;
@@ -758,52 +779,541 @@ footer a { color: var(--text); text-decoration: none; margin: 0 0.5rem; }
   aspect-ratio: 16 / 9;
   margin: 0 auto;
   display: block;
-  border: #1862d8 0.3rem solid;
+  border: var(--c-accent) 0.3rem solid;
   border-radius: 1rem;
   transition: 0.3s ease;
-
 }
-
 
 .video:hover{
   scale: 1.05;
 }
 
-.roundyimg { border-radius: 1rem; }
+
+/* ================================
+   GAMES
+================================ */
+
+.errors{
+  padding: clamp(1rem, 3vw, 2rem) 0.1rem clamp(2.5rem, 6vw, 4rem);
+  color: var(--c-ink);
+  background:
+    repeating-linear-gradient(0deg, color-mix(in srgb, var(--c-ink) 9%, transparent) 0 1px, transparent 1px 26px),
+    repeating-linear-gradient(90deg, color-mix(in srgb, var(--c-ink) 9%, transparent) 0 1px, transparent 1px 26px),
+    var(--c-bg);
+}
 
 .project {
-  background-color: none;
   padding: 1rem;
-  align-items: center;
   text-align: center;
-  align-content: center;
-
 }
 
+/* The grid sizes the buttons: two across when there is room (each button is at
+   most 18rem wide), and one column when the screen is too narrow for two. The padding is
+   room for the hover shadow so it can never be clipped. */
 .gameflex{
- display:inline-grid;
- gap: 1rem;
- grid-template-columns: repeat(2,1fr);
-  justify-content: center;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
   justify-items: center;
-
+  gap: clamp(1rem, 4vw, 2rem);
+  width: min(100%, 44rem);
+  margin: 0 auto;
+  padding: 0.9rem;
 }
 
-.indiv_image{
-      max-height: 300px;
-    max-width: 400px;
-    object-fit: contain;
-    display: block;
+/* The button itself never moves or changes size, so the mouse can't flicker
+   between hovered and not hovered at its edges. The whole hover effect is drawn
+   on ::before (a card behind the logo), which lifts up and to the left while a
+   hard shadow appears underneath, like the buttons in the game windows.
+   Each game button wears its game's palette (pal-lavender / pal-flow in the HTML). */
+.GamesButton {
+  --shelf: var(--c-surface);   /* card colour on hover, taken from the button's own palette */
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  max-width: 18rem;            /* about 288px: the effect suits a smaller button */
+  aspect-ratio: 1;
+  padding: clamp(0.6rem, 3vw, 1rem);
+  background: transparent;
+  border: 0;
+  border-radius: 0.5rem;
+  color: inherit;
+}
 
+.GamesButton::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: transparent;
+  border: 0.15rem solid transparent;
+  border-radius: 0.5rem;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.modal_helper{
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  border-radius: 0.5rem;
+}
+
+.GamesButton:focus-visible::before {
+  background: var(--shelf);
+  border-color: var(--c-ink);
+  box-shadow: 0.35rem 0.35rem 0 var(--c-accent);
+  transform: translate(-0.2rem, -0.2rem);
+}
+
+/* only on devices with a real mouse; on touch screens :hover would stick after a tap */
+@media (hover: hover) {
+  .GamesButton:hover::before {
+    background: var(--shelf);
+    border-color: var(--c-ink);
+    box-shadow: 0.35rem 0.35rem 0 var(--c-accent);
+    transform: translate(-0.2rem, -0.2rem);
+  }
+}
+
+.GamesButton:active::before {
+  transform: translate(0.1rem, 0.1rem);
+  box-shadow: 0.1rem 0.1rem 0 var(--c-accent);
 }
 
 
+/* ================================
+   MODALS
+   Opening/closing is animated: script.js adds .is-open after showModal(),
+   and removes it before close() so the closing animation can play.
+   You can change any transition duration below; the script reads the
+   real duration from the CSS, so nothing else needs updating.
+   Each game window wears its own palette (pal-lavender, pal-flow).
+================================ */
+
+dialog.modal {
+  margin: auto;
+  padding: 0;
+  border: none;
+  width: 95vw;
+  height: 95vh;
+  height: 95dvh;        /* better on phones with a collapsing address bar */
+  max-width: none;      /* removes the browser's default width cap */
+  max-height: none;     /* removes the browser's default height cap */
+  overflow-y: auto;
+  border-radius: 1rem;
+  background: var(--c-bg);
+  color: var(--c-ink);
+
+  /* closed state (what it animates from / to) */
+  opacity: 0;
+  transform: translateY(2.5rem) scale(0.96);
+  transition: opacity 0.35s ease, transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+dialog.modal[open] { display: flex; }
+
+dialog.modal.is-open {
+  opacity: 1;
+  transform: none;
+}
+
+dialog.modal::backdrop {
+  background: rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(3px);
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+
+dialog.modal.is-open::backdrop { opacity: 1; }
+
+.modalwrapper{
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  width: 100%;
+  padding: 1rem;
+}
+
+.modalheader{
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.modalheader h2{
+  margin: 0;
+  font-size: clamp(1.1rem, 2.6vw, 1.8rem);
+  line-height: 1.2;
+  text-align: left;
+}
+
+.modalheader button{
+  flex: none;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  font-size: 1.75rem;
+  line-height: 1;
+  color: inherit;
+  background: transparent;
+  border: 0.15rem solid currentColor;
+  border-radius: 0.6rem;
+}
+
+.modalcontent{
+  flex: 1;
+  width: 100%;
+}
+
+/* shared game layout: video left, text right */
+.game-layout{
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  gap: 1rem;
+  align-items: start;
+}
+
+.game-info{
+  display: grid;
+  gap: 1rem;
+  align-content: start;
+}
+
+.game-video{
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: #000;
+}
+
+.game-video iframe,
+.game-video video{
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.video-placeholder{
+  display: flex;
+  width: 100%;
+  height: 100%;
+  align-items: center;
+  justify-content: center;
+  background: var(--c-deep);
+  color: var(--c-on-deep);
+}
+
+.video-placeholder p{
+  margin: 0;
+  font-family: var(--sans);
+  font-size: clamp(1rem, 2.5vw, 1.5rem);
+}
+
+.game-about,
+.game-notes{
+  padding: 1rem 1.25rem;
+  text-align: left;
+}
+
+.game-notes{ min-height: 12rem; }
+
+.game-about h3,
+.game-notes h3{
+  margin: 0 0 0.5rem;
+  font-size: 1.2rem;
+}
+
+.game-about p,
+.game-notes p{ margin: 0; }
+
+
+/* ---- AI KOI COLLEGE (pal-lavender): round, soft, checkerboard like the About grid ---- */
+
+dialog.modal--koi {
+  background: repeating-conic-gradient(var(--c-bg) 0 25%, var(--c-bg-alt) 0 50%) 0 0 / 34px 34px;
+  border: 0.5rem solid var(--c-accent);
+  transform: translateY(3rem) scale(0.9) rotate(-2deg);
+  transition: opacity 0.35s ease, transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.modal--koi .modalheader button {
+  background: var(--c-ink);
+  color: var(--c-bg-alt);
+  border-color: var(--c-ink);
+}
+
+.modal--koi .modalheader button:hover {
+  background: var(--c-accent);
+  color: var(--c-ink);
+}
+
+.modal--koi .game-layout {
+  padding: clamp(0.4rem, 2vw, 1rem);
+  background: var(--c-surface);
+  border: 0.5rem solid var(--c-accent);
+  border-radius: 1rem;
+}
+
+.modal--koi .game-video,
+.modal--koi .game-about,
+.modal--koi .game-notes {
+  border: clamp(2px, 0.5vw, 6px) solid var(--c-ink);
+  border-radius: 1rem;
+}
+
+.modal--koi .game-notes { background: var(--c-bg); }
+
+
+/* ---- THE NEW GOD LIKE FLOW (pal-flow) ----
+   Flat and printed instead of glowing: no gradients, no glow, no blur.
+   Thick outlines, hard offset shadows (like your buttons), square corners,
+   hard diagonal stripes, and cards pinned slightly crooked. */
+
+dialog.modal--flow {
+  background-color: var(--c-bg);
+  background-image: repeating-linear-gradient(135deg, transparent 0 22px, var(--c-bg-alt) 22px 26px);
+  border: 0.35rem solid var(--c-ink);
+  border-radius: 0;
+  box-shadow: 0.75rem 0.75rem 0 var(--c-accent);
+  transform: none;
+  clip-path: circle(0% at 50% 50%);
+  transition: opacity 0.3s ease, clip-path 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+dialog.modal--flow.is-open { clip-path: circle(150% at 50% 50%); }
+
+.modal--flow .modalheader h2 {
+  padding-bottom: 0.3rem;
+  border-bottom: 0.4rem solid var(--c-accent);
+}
+
+.modal--flow .modalheader button {
+  background: var(--c-accent);
+  color: var(--c-on-accent);
+  border: 0.2rem solid var(--c-ink);
+  border-radius: 0;
+  box-shadow: 0.25rem 0.25rem 0 var(--c-ink);
+  transition: transform 0.1s, box-shadow 0.1s;
+}
+
+.modal--flow .modalheader button:hover {
+  transform: translate(0.15rem, 0.15rem);
+  box-shadow: 0.1rem 0.1rem 0 var(--c-ink);
+}
+
+.modal--flow .game-video,
+.modal--flow .game-about,
+.modal--flow .game-notes {
+  background: var(--c-surface);
+  border: 0.25rem solid var(--c-ink);
+  border-radius: 0;
+  box-shadow: 0.5rem 0.5rem 0 var(--c-accent);
+}
+
+.modal--flow .game-video { background: var(--c-deep); }
+
+.modal--flow .game-about { transform: rotate(-0.4deg); }
+.modal--flow .game-notes { transform: rotate(0.5deg); }
+
+.modal--flow .game-about h3,
+.modal--flow .game-notes h3 {
+  display: inline-block;
+  padding-bottom: 0.2rem;
+  border-bottom: 0.15rem solid var(--c-accent);
+  font-family: var(--sans);
+}
+
+
+/* ---- "None yet" window (graphite): small and plain ---- */
+
+dialog.modal--empty {
+  width: min(30rem, 92vw);
+  height: fit-content;
+  max-height: 90dvh;
+  background: var(--c-deep);
+  color: var(--c-on-deep);
+  border: 0.2rem solid var(--slate);
+}
+
+.modal--empty .modalheader button:hover { background: var(--slate); }
+
+.modal--empty .modalcontent { text-align: center; }
+
+
+/* ================================
+   EXTRAS (test elements kept for later)
+================================ */
+
+#extras {
+  padding: 3rem 0 1rem;
+  border-top: 0.1rem solid var(--c-ink);
+}
+
+.extras-grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 3rem;
+  padding: 3rem 1rem;
+}
+
+.marquee {
+    width: 100%;
+    overflow: hidden;
+}
+
+.track {
+    display: flex;
+    width: max-content;
+    will-change: transform;
+}
+
+.track-content {
+    flex-shrink: 0;
+    white-space: nowrap;
+    padding-right: 2rem;
+    font-size: 4rem;
+}
+
+.ticket{
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 5rem;
+  height: 5rem;
+  background: var(--c-deep);
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+
+  animation: tilt 6s ease-in-out infinite;
+}
+
+.ticket::after{
+  content: ""; position: absolute; inset: 0;
+  background: repeating-linear-gradient(115deg,#b3306e,#b89a2c,#2ea86c,#2c78b8,#7a3cb8);
+  mix-blend-mode: color-dodge;
+  animation: foil 6s ease-in-out infinite;
+}
+
+.ticket p {
+  position: relative;
+  z-index: 1;
+  margin: 0;
+  font-family: var(--sans);
+  font-size: 1.4rem;
+  color: #fff;
+}
+
+/* these two animations were missing before, so the ticket never moved */
+@keyframes tilt {
+  0%, 100% { transform: perspective(600px) rotateY(-14deg) rotateX(6deg); }
+  50%      { transform: perspective(600px) rotateY(14deg) rotateX(-6deg); }
+}
+
+@keyframes foil {
+  0%, 100% { filter: hue-rotate(0deg); }
+  50%      { filter: hue-rotate(140deg); }
+}
+
+.glow{
+  background-color: var(--c-ink);
+  color: var(--c-bg);   /* the opposite of its background in both light and dark mode */
+  width: 100px;
+  height: 100px;
+}
+
+.glow:hover{
+  box-shadow:
+  0 0 10px var(--c-accent),
+  0 0 30px var(--c-accent),
+  0 0 60px var(--c-accent);
+  transform: translateY(-4px);
+}
+
+.db{
+  border: solid var(--c-ink) 0.5rem;
+  width: 10rem;
+  height: 10rem;
+  position: relative;
+}
+
+.db::before {
+  content: "";
+  position: absolute;
+  /* Start flush with the inner edges of the parent */
+  inset: 0;
+  border: 0.5rem solid var(--c-accent);
+  /* Animate the inset changes smoothly */
+  transition: .3s ease-in-out;
+  z-index: -1;
+}
+
+.db:hover::before{
+  inset: 1.5rem;
+}
+
+.threed{
+  width: 10rem;
+  height: 10rem;
+  background: var(--c-accent);
+  color: var(--c-on-accent);
+  border: none;
+}
+
+.threed:hover{
+  transform: translateY(-5px);
+  box-shadow: 0 1rem 0 var(--c-deep);
+}
+
+.Good_button{
+  box-shadow: inset 0 1px 0 #ffffff59,
+  inset 0 -2px 0 #0003,
+  0 1px 2px #0006,
+  0 8px 24px -6px var(--c-accent);
+  scale: 2;
+  margin: 1rem 1.5rem;
+  border-radius: 10px;
+  border: none;
+  background-color: var(--c-accent);
+  color: var(--c-on-accent);
+}
+
+.coolers{
+  color: var(--c-on-deep);
+  background: var(--c-deep);
+  box-shadow: 0 6px 0 var(--c-ink);
+  transform: translateY(0);
+  transition: 0.2s ease;
+  cursor: pointer;
+  border: none;
+  font-size: 14px;
+  font-weight: 700;
+  padding: 13px 23px;
+  border-radius: 10px;
+}
+
+.coolers:hover{
+  background: var(--c-accent);
+  color: var(--c-on-accent);
+}
+
+.coolers:active{
+  transform: translateY(5px);
+  box-shadow: 0 1px 0 var(--c-ink);
+}
 
 .ripple {
     position: relative;
     overflow: hidden;
-    background: #2563eb;
-    color: white;
+    background: var(--c-deep);
+    color: var(--c-on-deep);
     padding: 12px 24px;
     border: none;
     border-radius: 8px;
@@ -813,7 +1323,7 @@ footer a { color: var(--text); text-decoration: none; margin: 0 0.5rem; }
 .ripple span {
     position: absolute;
     border-radius: 50%;
-    background: #ffffff70;
+    background: color-mix(in srgb, var(--c-on-deep) 45%, transparent);
     transform: scale(0);
     animation: ripple 0.6s linear;
     pointer-events: none;
@@ -827,265 +1337,82 @@ footer a { color: var(--text); text-decoration: none; margin: 0 0.5rem; }
 }
 
 
-
-.container {
-  padding: 10rem;               /* big desktop padding */
-}
-
-.flexholder {
-  display: grid; grid-template-columns: 1fr 1fr;
-  margin: 0 auto; align-items: center; align-self: center;
-  max-width: 72rem; gap:1.5rem;
-}
-
-.flexpadding {
-  display: grid; grid-template-columns: 1fr 1fr;
-  margin: 0 auto; align-items: center; align-self: center;
-  max-width: 72rem;
-  gap: clamp(1.5rem, 5vw, 6rem);
-}
-
-.centerertext {
-  text-align: center;
-  align-self: center;
-}
-
-.basecenter {
-  align-items: center;
-  text-align: center;
-  align-content: center;
-}
-
-.imgwrapper {
-  align-items: center;
-  text-align: center;
-  align-content: center;
-}
-
-.custombutton {
-  border-radius: 1rem;
-  background-color: aqua;
-  color: brown;
-  text-align: center;
-  font-size: clamp(1.25rem, 5vw, 3rem);
-  padding: clamp(0.5rem, 2vw, 1rem);
-  border: 0.4rem solid rgb(255, 0, 0);
-  max-width: 100%;
-  cursor: pointer;
-}
-
-
-/* border-color: rgb(248, 244, 241); border-width: 0.3rem; */
-
-/* UNI Nav */
-nav {
-  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
-  transition: background 0.3s, box-shadow 0.3s, padding 0.3s;
-  padding-left: 0.5rem; padding-right: 0.5rem; background-color: #343A40;
-}
-nav.scrolled {
-  background: var(--dark);
-  backdrop-filter: blur(12px);
-  box-shadow: 0 1px 8px rgba(0,0,0,0.08);
-  padding: 0.25rem 0.25rem; 
-}
-.nav-inner {
-  max-width: var(--max); margin: 0 auto;
-  display: flex; align-items: center; justify-content: space-between;
-
-}
-
-.burger { background: none; border: none; cursor: pointer; color: var(--bg); }
-
-
-
-/*right: 0.5rem;*/
-.Burgmenu {
-  display: none;
-  position: absolute;
-  top: 100%; right: 0;
-  width: 40%;
-  background: var(--dark); 
-  border-bottom: 1px solid var(--darkness);
-  border-left: 1px solid var(--darkness) ;
-  border-right:  1px solid var(--darkness);
-  padding: 1rem 2rem; flex-direction: column; gap: 0.5rem;
-  box-shadow: 0 4px 12px rgba(0,0,0,0.08);
-  border-radius: 1rem;
-  border-top-right-radius: 0rem;
-  border-top-left-radius: 0rem;
-  color: var(--text);
-  overscroll-behavior: contain;
-  
-}
-.Burgmenu.open { display: flex; }
-.Burgmenu a {
-  text-decoration: none; font-weight: 500; color: var(--primary-fg);
-  padding: 0.6rem 0.75rem; border-radius: 0.5rem;
-  transition: background 0.15s, color 0.15s;
-}
-.Burgmenu a:hover, .Burgmenu a.active {
-  background: hsla(251, 81%, 39%, 0.1); 
-  color: var(--primary-fg);
-
-}
-.Burgmenu button{
-  color: var(--text);
-  background-color: var(--otherdark);
-  border-color: var(--bg);
-  border-radius: 1rem;
-  display: table-column;
-
-}
-
-.Burgmenu button:hover{
-background-color: var(--darkness);
-
-}
-
-
-
-/* modal code */
-dialog {
-  background-color: pink;
-  border: none;
-  margin: auto;
-  width: 95vw;
-  height: 95vh;
-  height: 95dvh;        /* better on phones with a collapsing address bar */
-  max-width: none;      /* removes the browser's default width cap */
-  max-height: none;     /* removes the browser's default height cap */
-  overflow-y: auto;
-  border-radius: 1rem;
-}
-
-dialog::backdrop {
-  background: rgba(0, 0, 0, 0.5);
-}
-
-dialog[open] {
-  display: flex;
-
-}
-
-  /* centers, but never cuts off the top if content is tall    
-    flex-direction: column;
-  align-items: center;
-  justify-content: safe center; */
-
-
-
-.logo{
-cursor: pointer;
-}
-
-.modalwrapper{
-  display: flex;
-  flex-direction: column;
-
-  width: 100%;
-
-}
-
-.modalheader{
-  display: flex; align-items: center; justify-content: space-between;
-  padding-left: 1rem; padding-right: 1rem; left: 0; right: 0; top: 0; bottom: 0;
-}
-
-.modalheader h2{
-  font-size: 1.3rem;
-}
-
-
-.modalcontent{
-  width: 100%;
-  height: 100%;
-padding-left: 1rem;
-padding-bottom: 1rem;
-padding-right: 1rem;
-}
-
-.img_buttton{
-min-width: 400px;
-min-height: 400px; 
-
-}
-
-
-
-
-
-
-.GamesButton {
-  background-color: transparent;
-  max-height: 420px;
-  max-width: 420px;
-  border-radius: 0.5rem;
-  border: 0.2rem solid transparent;
+/* palette key: each row wears the palette it describes, so editing a palette updates this too */
+.palette-key {
+  display: grid;
+  gap: 0.75rem;
+  max-width: 44rem;
+  margin: 0 auto;
   padding: 1rem;
-  transition: 0.3s ease;
+  text-align: left;
+}
 
+.palette-key h3 { margin: 0; }
+.palette-key > p { margin: 0 0 0.5rem; }
+
+.palette-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.5rem 1rem;
+  align-items: center;
+  padding: 0.75rem 1rem;
+  background: var(--c-bg);
+  border: 0.15rem solid var(--c-ink);
+}
+
+.palette-row p { margin: 0; }
+
+.swatches { display: flex; }
+
+.swatches span {
+  display: block;
+  width: 2rem;
+  height: 2rem;
+  margin-left: -0.1rem;
+  border: 0.1rem solid var(--c-ink);
+}
+
+.sw-bg      { background: var(--c-bg); }
+.sw-alt     { background: var(--c-bg-alt); }
+.sw-surface { background: var(--c-surface); }
+.sw-ink     { background: var(--c-ink); }
+.sw-deep    { background: var(--c-deep); }
+.sw-accent  { background: var(--c-accent); }
+
+
+/* ================================
+   FOOTER
+================================ */
+
+footer {
+  border-top: 1px solid var(--c-ink);
+  padding: 2rem clamp(1rem, 4vw, 2rem);
+  text-align: center; color: var(--c-on-deep);
+  font-size: 0.85rem; font-weight: 300;
+  background-color: var(--c-deep); margin-bottom: 0;
+}
+
+footer a { color: var(--c-on-deep); text-decoration: none; margin: 0 0.5rem; }
+footer a:hover { text-decoration: underline; }
+
+footer p { font-family: var(--sans); }
+
+.footer-links {
+  margin-top: 0.5rem;
+  font-size: 1.17em;
+  font-weight: 700;
+}
+
+.footer-copy {
+  margin-top: 1rem;
+  font-size: 0.75rem;
+  font-weight: 700;
 }
 
 
-
-
-.GamesButton:hover {
-    border: 0.2rem solid var(--fg);
-  background: var(--light);
-  transform: scale(1.05);
-}
-
-
-
-.modal_helper{
-  max-width: 100%;
-  height: auto;
-  border-radius: 0.5rem;
-}
-
-
-/* og scroll container*/
-.Project-Section{
-background-color: forestgreen;
-padding: 40px;
-border-radius: 15px;
-height: 250px;
-max-width: auto;
-flex-wrap: nowrap; 
-z-index: 0;
-  display: flex;
-    overflow-x: auto;        
-  overflow-y: hidden;
-}
-
-
-.menu-backdrop {
-  position: fixed;
-  inset: 0;
-  background: rgba(0, 0, 0, 0.5);   /* the dimming */
-  backdrop-filter: blur(4px);       /* the blur */
-  -webkit-backdrop-filter: blur(4px);
-  opacity: 0;
-  visibility: hidden;
-  transition: opacity 0.25s ease, visibility 0s linear 0.25s; z-index: 100;
-}
-
-.menu-backdrop.open {
-  opacity: 1;
-  visibility: visible;
-  transition: opacity 0.25s ease, visibility 0s;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .menu-backdrop { transition: none; }
-}
-
-
-
-
-
-/* ---------- RESPONSIVE ---------- */
+/* ================================
+   RESPONSIVE
+================================ */
 
 /* Tablets */
 @media (max-width: 1024px) {
@@ -1116,82 +1443,594 @@ z-index: 0;
     .background_image {
         font-size: clamp(4rem, 25vw, 12rem);
     }
-  
+
     .right_text{
-  text-align: center; 
-}
+        text-align: center;
+    }
 
-.left_text{
-text-align: center;
-}
+    .left_text{
+        text-align: center;
+    }
 
-#toplet {
-    grid-area: 1 / 1 / 2 / 4;
-    font-size: clamp(0.9rem, 0.8vw, 1.2rem);
-}
+    #toplet {
+        grid-area: 1 / 1 / 2 / 4;
+        font-size: clamp(0.9rem, 0.8vw, 1.2rem);
+    }
 
-#centerish {
-    grid-area: 2 / 1 / 3 / 4;
-    font-size: clamp(1rem, 0.8vw, 1.2rem);
-}
+    #centerish {
+        grid-area: 2 / 1 / 3 / 4;
+        font-size: clamp(1rem, 0.8vw, 1.2rem);
+    }
 
-#bottomright {
-    grid-area: 3 / 1 / 4 / 4;
-    font-size: clamp(0.8rem, 0.8vw, 1.2rem);
-}
-
-  .flexholder,
-  .flexpadding {
-    grid-template-columns: 1fr;
-  }
-
+    #bottomright {
+        grid-area: 3 / 1 / 4 / 4;
+        font-size: clamp(0.8rem, 0.8vw, 1.2rem);
+    }
 }
 
 /* Phones and small tablets */
 @media (max-width: 768px) {
+    .centerContainer {
+        min-height: 32rem;
+        padding: 3rem 1.25rem;
+    }
 
+    .Burgmenu{ left: 0.5rem; right: 0.5rem; width: auto; }
 
-  .container {
-    padding: 3rem 1.25rem;
-  }
+    .FirstPart,
+    .SecondPart,
+    .ThirdPart {
+        border: none;
+    }
 
-  .centerContainer {
-    min-height: 32rem;
-  }
+    .three_part_container{
+        flex-direction: column;
+    }
 
-    .Burgmenu{width: auto; right: 0; left: 0; height: calc(100dvh - 5rem);}
+    /* the hard shadows must stay inside the screen */
+    dialog.modal--flow { box-shadow: 0.35rem 0.35rem 0 var(--c-accent); }
+    .modal--flow .game-video,
+    .modal--flow .game-about,
+    .modal--flow .game-notes { box-shadow: 0.3rem 0.3rem 0 var(--c-accent); }
 
-
-      .FirstPart,
-.SecondPart,
-.ThirdPart {
-    border: none;
-
-}
-
-  .three_part_container{
-  flex-direction: column;
-}
-
+    /* game windows: video on top, text underneath */
+    .game-layout {
+        grid-template-columns: minmax(0, 1fr);
+    }
 }
 
 /* Small phones */
 @media (max-width: 480px) {
-  .container {
-    padding: 2rem 1rem;
-  }
+    .centerContainer {
+        min-height: 26rem;
+        padding: 2rem 1rem;
+    }
 
-  .centerContainer {
-    min-height: 26rem;
-  }
-  .FirstPart,
-  .SecondPart,
-  .ThirdPart {
-    border: none;
+    .FirstPart,
+    .SecondPart,
+    .ThirdPart {
+        border: none;
+    }
 
+    .three_part_container{
+        flex-direction: column;
+    }
 }
-.three_part_container{
+
+
+/* ================================
+   MOTTO ON TABLETS AND PHONES
+   The 3x3 grid only works when there is lots of room. Below 1200px the section
+   sizes itself to its text (no fixed height), the video becomes a background,
+   and the three text boxes stack: title first, then the two paragraphs.
+================================ */
+
+@media (max-width: 1200px) {
+    .blurr { display: grid; }
+
+    .blurr video {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+    }
+
+    .front_blur {
+        position: relative;
+        inset: auto;
+        min-height: 28rem;
+    }
+
+    .left_right_container {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+        height: auto;
+        padding: clamp(1rem, 4vw, 2.5rem) clamp(0.75rem, 4vw, 2rem);
+    }
+
+    #toplet, #centerish, #bottomright {
+        font-size: 1rem;
+        border-radius: 2rem;
+    }
+
+    #centerish { order: -1; padding: 1rem; }
+
+    .left_right_container .t-xl {
+        margin: 0;
+        font-size: clamp(1rem, 2.6vw, 1.35rem);
+        line-height: 1.5;
+    }
+
+    .left_right_container #motto-heading {
+        font-size: clamp(1.7rem, 7vw, 2.6rem);
+        line-height: 1.2;
+    }
+}
+
+
+/* ================================
+   REDUCED MOTION
+   People who ask their device for less motion get no smooth scrolling,
+   no looping animations and no modal animations.
+================================ */
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+
+/* ================================
+   BUTTONS (.btn)
+   One button style for news, game windows and settings. It only uses
+   palette tokens, so inside a game window it wears that game's colours.
+================================ */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.7rem 1.1rem;
+  font-family: var(--sans);
+  font-size: 1rem;
+  line-height: 1.2;
+  text-decoration: none;
+  color: var(--c-on-deep);
+  background: var(--c-deep);
+  border: 0.2rem solid var(--c-ink);
+  border-radius: 0.6rem;
+  box-shadow: 0.25rem 0.25rem 0 var(--c-accent);
+  transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.15s ease;
+}
+
+.btn:hover { transform: translate(0.15rem, 0.15rem); box-shadow: 0.1rem 0.1rem 0 var(--c-accent); }
+.btn:active { transform: translate(0.25rem, 0.25rem); box-shadow: 0 0 0 var(--c-accent); }
+.btn svg { flex: none; }
+
+.btn--ghost { color: var(--c-ink); background: transparent; }
+.btn--ghost:hover { background: var(--c-bg-alt); }
+
+.modal--koi .btn { border-radius: 999px; }
+.modal--flow .btn { border-radius: 0; }
+
+
+/* ================================
+   NEWS
+================================ */
+
+#news {
+  padding: clamp(1.5rem, 5vw, 3.5rem) clamp(1rem, 4vw, 2rem) clamp(1.25rem, 3vw, 2rem);
+  background: var(--c-bg-alt);
+  border-top: 0.1rem solid var(--c-ink);
+}
+
+#news > h2 { margin-top: 0; }
+
+.news-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) minmax(11rem, auto);
+  gap: clamp(1rem, 2.5vw, 1.75rem);
+  max-width: 80rem;
+  margin: 0 auto 1.5rem;
+  padding: clamp(0.75rem, 2vw, 1.25rem);
+  background: var(--c-surface);
+  border: 0.2rem solid var(--c-ink);
+  box-shadow: 0.5rem 0.5rem 0 var(--c-accent);
+  text-align: left;
+}
+
+.news-item:last-child { margin-bottom: 0.5rem; }
+
+/* left: screenshot or video */
+.news-media {
+  align-self: start;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: var(--c-deep);
+  border: 0.15rem solid var(--c-ink);
+}
+
+.news-media img,
+.news-media video,
+.news-media iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border: 0;
+}
+
+/* middle: title on top, the small text pushed to the bottom */
+.news-text {
+  display: flex;
   flex-direction: column;
+  min-width: 0;
 }
 
+.news-date {
+  margin: 0 0 0.35rem;
+  font-size: 0.85rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--c-accent);
+}
+
+.news-title {
+  margin: 0;
+  font-family: var(--sans);
+  font-size: clamp(1.3rem, 2.4vw, 1.9rem);
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.news-sub {
+  margin: 0.9rem 0 0;   /* sits right under the title */
+}
+
+/* right: buttons */
+.news-actions {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.9rem;
+  padding-right: 0.3rem;   /* room for the buttons' hard shadow */
+}
+
+.news-actions .btn { width: 100%; }
+
+
+/* ================================
+   PROGRESS BAR
+================================ */
+
+#progress {
+  padding: 0 clamp(1rem, 4vw, 2rem) clamp(2rem, 5vw, 3rem);
+  background: var(--c-bg-alt);
+  border-bottom: 0.1rem solid var(--c-ink);
+}
+
+.progress-label,
+.progress {
+  max-width: 80rem;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.progress-label {
+  margin-top: 0;
+  margin-bottom: 0.75rem;
+  font-family: var(--sans);
+  font-size: clamp(1.05rem, 2.4vw, 1.5rem);
+  text-align: left;
+}
+
+.progress-label strong { font-weight: 400; color: var(--c-accent); }
+
+.progress {
+  position: relative;
+  height: clamp(2.75rem, 6vw, 3.5rem);
+  overflow: hidden;
+  background: var(--c-surface);
+  border: 0.2rem solid var(--c-ink);
+  border-radius: 999px;
+  box-shadow: 0.3rem 0.3rem 0 var(--c-accent);
+}
+
+.progress-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: calc(var(--p, 0) * 1%);
+  overflow: hidden;
+  background-color: var(--c-accent);
+  background-image: linear-gradient(135deg,
+    var(--stripe) 25%, transparent 25% 50%,
+    var(--stripe) 50% 75%, transparent 75%);
+  background-size: 2rem 2rem;
+  transition: width 1.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+  animation: progress-stripes 1s linear infinite;
+}
+
+/* the dark end cap of the fill */
+.progress-fill::after {
+  content: "";
+  position: absolute;
+  top: 0; right: 0; bottom: 0;
+  width: 0.2rem;
+  background: var(--c-ink);
+}
+
+/* text always sits in its own small label, so it reads on both the filled and empty part */
+.progress-text {
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  min-width: 4.5rem;
+  padding: 0.1rem 0.9rem;
+  font-family: var(--sans);
+  font-size: clamp(1rem, 2.4vw, 1.4rem);
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+  color: var(--c-ink);
+  background: var(--c-surface);
+  border: 0.15rem solid var(--c-ink);
+  border-radius: 999px;
+}
+
+@keyframes progress-stripes {
+  from { background-position: 2rem 0; }
+  to   { background-position: 0 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .progress-fill { animation: none; transition: none; }
+}
+
+
+/* ================================
+   GAME WINDOW BUTTONS ("where to get it")
+================================ */
+
+.game-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.9rem 0.75rem;
+  margin-top: 1rem;
+  padding: 0 0.3rem 0.3rem 0;   /* so the hard shadow is never clipped */
+}
+
+.game-links .btn { padding: 0.6rem 0.9rem; font-size: 0.9rem; }
+
+
+/* ================================
+   SETTINGS (gear button + window)
+================================ */
+
+.nav-buttons { display: flex; align-items: center; gap: 0.25rem; }
+
+.gear { display: grid; place-items: center; padding: 0.4rem; }
+.gear svg { transition: transform 0.4s ease; }
+.gear:hover svg { transform: rotate(60deg); }
+.gear:disabled { opacity: 0.35; cursor: not-allowed; }
+.gear:disabled:hover svg { transform: none; }
+
+dialog.modal--settings {
+  width: min(32rem, 92vw);
+  height: fit-content;   /* "auto" would stretch a centred dialog to full height */
+  max-height: 90dvh;
+  background: var(--c-bg);
+  color: var(--c-ink);
+  border: 0.2rem solid var(--c-ink);
+  box-shadow: 0.5rem 0.5rem 0 var(--c-accent);
+  border-radius: 0.8rem;
+}
+
+.modal--settings .modalcontent { text-align: left; }
+
+.setting {
+  padding: 1rem 0;
+  border-bottom: 0.15rem solid var(--c-bg-alt);
+}
+
+.setting:first-child { padding-top: 0.25rem; }
+
+.setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  cursor: pointer;
+}
+
+.setting-name {
+  display: grid;
+  gap: 0.15rem;
+  font-family: var(--sans);
+  font-size: 1.1rem;
+}
+
+.setting-hint {
+  font-family: var(--body);
+  font-size: 0.85rem;
+  color: var(--c-accent);
+}
+
+/* the on/off switch is a real checkbox, drawn differently */
+.switch {
+  appearance: none;
+  -webkit-appearance: none;
+  flex: none;
+  position: relative;
+  width: 3.4rem;
+  height: 1.9rem;
+  margin: 0;
+  background: var(--c-surface);
+  border: 0.18rem solid var(--c-ink);
+  border-radius: 999px;
+  transition: background-color 0.2s ease;
+}
+
+.switch::after {
+  content: "";
+  position: absolute;
+  top: 50%; left: 0.2rem;
+  width: 1.15rem; height: 1.15rem;
+  background: var(--c-ink);
+  border-radius: 50%;
+  transform: translateY(-50%);
+  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.switch:checked { background: var(--c-accent); }
+.switch:checked::after { transform: translate(1.5rem, -50%); background: var(--c-on-accent); }
+
+.slider-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) 3.2rem;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 0.9rem;
+  font-family: var(--body);
+}
+
+.slider-row output { text-align: right; font-variant-numeric: tabular-nums; }
+.slider-row.is-off { opacity: 0.45; }
+
+input[type="range"] {
+  width: 100%;
+  height: 1.6rem;
+  margin: 0;
+  background: transparent;
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+input[type="range"]::-webkit-slider-runnable-track {
+  height: 0.6rem;
+  background: var(--c-bg-alt);
+  border: 0.15rem solid var(--c-ink);
+  border-radius: 999px;
+}
+input[type="range"]::-moz-range-track {
+  height: 0.45rem;
+  background: var(--c-bg-alt);
+  border: 0.15rem solid var(--c-ink);
+  border-radius: 999px;
+}
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 1.4rem; height: 1.4rem;
+  margin-top: -0.55rem;
+  background: var(--c-accent);
+  border: 0.18rem solid var(--c-ink);
+  border-radius: 50%;
+}
+input[type="range"]::-moz-range-thumb {
+  width: 1.1rem; height: 1.1rem;
+  background: var(--c-accent);
+  border: 0.18rem solid var(--c-ink);
+  border-radius: 50%;
+}
+
+.setting-reset { margin-top: 1.25rem; box-shadow: none; }
+
+
+/* ================================
+   FOOTER ICONS
+================================ */
+
+.footer-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0.25rem 0.6rem;
+}
+
+.footer-links .icon { flex: none; transition: transform 0.15s ease; }
+.footer-links a:hover .icon { transform: translateY(-0.15rem) scale(1.12); }
+
+
+/* ================================
+   DARK MODE TOUCHES
+   Everything else follows the palette tokens automatically.
+================================ */
+
+/* the black "redacted" bars would vanish on a dark page, so they turn light */
+:root[data-theme="dark"] .redact {
+  color: var(--c-ink);
+  background-color: var(--c-ink);
+}
+
+/* If a picture of yours looks too bright or has dark lettering on a transparent background, tone it down here:
+   :root[data-theme="dark"] img.your-class { filter: invert(1); }    or    { filter: brightness(0.85); } */
+
+
+/* ================================
+   CUSTOM CURSOR (mouse only, can be switched off in Settings)
+   Arrow normally, a ring over anything clickable. Both have a light outline
+   so they stay visible on light and dark backgrounds.
+================================ */
+
+@media (hover: hover) and (pointer: fine) {
+  html.custom-cursor,
+  html.custom-cursor body {
+    cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cpath d='M5 3v22l5.6-5.2 3.9 8.7 3.9-1.8-3.9-8.6H23z' fill='%23212529' stroke='%23F8F9FA' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E") 5 3, auto;
+  }
+
+  html.custom-cursor a,
+  html.custom-cursor button,
+  html.custom-cursor summary,
+  html.custom-cursor label,
+  html.custom-cursor input[type="range"],
+  html.custom-cursor input[type="checkbox"],
+  html.custom-cursor [data-open-modal],
+  html.custom-cursor [role="button"] {
+    cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='10' fill='none' stroke='%23F8F9FA' stroke-width='6'/%3E%3Ccircle cx='16' cy='16' r='10' fill='none' stroke='%23212529' stroke-width='3'/%3E%3Ccircle cx='16' cy='16' r='2.5' fill='%23212529' stroke='%23F8F9FA' stroke-width='1.5'/%3E%3C/svg%3E") 16 16, pointer;
+  }
+
+  html.custom-cursor input[type="text"],
+  html.custom-cursor input[type="email"],
+  html.custom-cursor textarea { cursor: text; }
+}
+
+/* a small ring that pops where you click (added by script.js) */
+.click-ring {
+  position: fixed;
+  z-index: 9999;
+  width: 2.2rem; height: 2.2rem;
+  margin: -1.1rem 0 0 -1.1rem;
+  border: 0.2rem solid var(--c-ink);
+  border-radius: 50%;
+  pointer-events: none;
+  animation: click-ring 0.45s ease-out forwards;
+}
+
+@keyframes click-ring {
+  from { transform: scale(0.3); opacity: 0.9; }
+  to   { transform: scale(1.5); opacity: 0; }
+}
+
+
+/* ================================
+   NEW SECTIONS: RESPONSIVE
+================================ */
+
+@media (max-width: 1000px) {
+  .news-item { grid-template-columns: minmax(0, 1fr); }
+  .news-actions { flex-direction: row; flex-wrap: wrap; justify-content: flex-start; padding: 0 0.3rem 0.3rem 0; }
+  .news-actions .btn { width: auto; flex: 1 1 11rem; }
+}
+
+@media (max-width: 600px) {
+  .setting-row { gap: 0.75rem; }
+  .gear svg { width: 2rem; height: 2rem; }
+  .burger svg { width: 2.5rem; height: 2.5rem; }
 }
